@@ -1,0 +1,371 @@
+{
+ "Resources": {
+  "AnyCompanySupportDataBucketEF1CA27D": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "VersioningConfiguration": {
+     "Status": "Enabled"
+    }
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain"
+  },
+  "BedrockKnowledgeBaseRole24C5E17B": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "bedrock.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "Description": "Role for Bedrock Knowledge Base to access S3 and OpenSearch",
+    "Policies": [
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Action": "bedrock:InvokeModel",
+         "Effect": "Allow",
+         "Resource": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
+        }
+       ],
+       "Version": "2012-10-17"
+      },
+      "PolicyName": "BedrockAccessPolicy"
+     },
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Action": "aoss:APIAccessAll",
+         "Effect": "Allow",
+         "Resource": "*"
+        }
+       ],
+       "Version": "2012-10-17"
+      },
+      "PolicyName": "OpenSearchAccessPolicy"
+     }
+    ]
+   }
+  },
+  "BedrockKnowledgeBaseRoleDefaultPolicy3434A684": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:GetObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:DeleteObject*",
+        "s3:PutObject",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutObjectTagging",
+        "s3:PutObjectVersionTagging",
+        "s3:Abort*"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AnyCompanySupportDataBucketEF1CA27D",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AnyCompanySupportDataBucketEF1CA27D",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "BedrockKnowledgeBaseRoleDefaultPolicy3434A684",
+    "Roles": [
+     {
+      "Ref": "BedrockKnowledgeBaseRole24C5E17B"
+     }
+    ]
+   }
+  },
+  "AnyCompanyEncryptionPolicy": {
+   "Type": "AWS::OpenSearchServerless::SecurityPolicy",
+   "Properties": {
+    "Description": "Encryption policy for AnyCompany Support collection",
+    "Name": "any-company-encryption-policy",
+    "Policy": "{\"Rules\":[{\"ResourceType\":\"collection\",\"Resource\":[\"collection/any-company-support-collection\"]}],\"AWSOwnedKey\":true}",
+    "Type": "encryption"
+   }
+  },
+  "AnyCompanyNetworkPolicy": {
+   "Type": "AWS::OpenSearchServerless::SecurityPolicy",
+   "Properties": {
+    "Description": "Network policy for AnyCompany Support collection",
+    "Name": "any-company-network-policy",
+    "Policy": "[{\"Rules\":[{\"ResourceType\":\"collection\",\"Resource\":[\"collection/any-company-support-collection\"]}],\"AllowFromPublic\":true}]",
+    "Type": "network"
+   }
+  },
+  "AnyCompanyAccessPolicy": {
+   "Type": "AWS::OpenSearchServerless::AccessPolicy",
+   "Properties": {
+    "Description": "Access policy for AnyCompany Support collection",
+    "Name": "any-company-access-policy",
+    "Policy": {
+     "Fn::Join": [
+      "",
+      [
+       "[{  \"Rules\": [    {      \"ResourceType\": \"collection\",      \"Resource\": [\"collection/any-company-support-collection\"],      \"Permission\": [\"aoss:DescribeCollectionItems\", \"aoss:CreateCollectionItems\",\"aoss:UpdateCollectionItems\"]    },    {      \"ResourceType\": \"index\",      \"Resource\": [\"index/any-company-support-collection/*\"],      \"Permission\": [\"aoss:CreateIndex\", \"aoss:UpdateIndex\", \"aoss:DeleteIndex\", \"aoss:DescribeIndex\", \"aoss:ReadDocument\",\"aoss:WriteDocument\"]    }  ],  \"Principal\": [    \"arn:aws:iam::",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":role/Admin\",    \"arn:aws:iam::",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":root\",    \"",
+       {
+        "Fn::GetAtt": [
+         "BedrockKnowledgeBaseRole24C5E17B",
+         "Arn"
+        ]
+       },
+       "\"  ]}]"
+      ]
+     ]
+    },
+    "Type": "data"
+   }
+  },
+  "AnyCompanySupportCollection": {
+   "Type": "AWS::OpenSearchServerless::Collection",
+   "Properties": {
+    "Name": "any-company-support-collection",
+    "Type": "VECTORSEARCH"
+   },
+   "DependsOn": [
+    "AnyCompanyAccessPolicy",
+    "AnyCompanyEncryptionPolicy",
+    "AnyCompanyNetworkPolicy"
+   ]
+  },
+  "AnyCompanySupportIndex": {
+   "Type": "AWS::OpenSearchServerless::Index",
+   "Properties": {
+    "CollectionEndpoint": {
+     "Fn::GetAtt": [
+      "AnyCompanySupportCollection",
+      "CollectionEndpoint"
+     ]
+    },
+    "IndexName": "bedrock-knowledge-base-default-index",
+    "Mappings": {
+     "Properties": {
+      "AMAZON_BEDROCK_TEXT": {
+       "Index": true,
+       "Type": "text"
+      },
+      "AMAZON_BEDROCK_METADATA": {
+       "Index": false,
+       "Type": "text"
+      },
+      "bedrock-knowledge-base-default-vector": {
+       "Dimension": 1024,
+       "Method": {
+        "Engine": "faiss",
+        "Name": "hnsw",
+        "Parameters": {
+         "EfConstruction": 512,
+         "M": 16
+        },
+        "SpaceType": "l2"
+       },
+       "Type": "knn_vector"
+      }
+     }
+    },
+    "Settings": {
+     "Index": {
+      "Knn": true,
+      "KnnAlgoParamEfSearch": 512
+     }
+    }
+   },
+   "DependsOn": [
+    "AnyCompanySupportCollection"
+   ]
+  },
+  "AnyCompanySupportKnowledgeBase": {
+   "Type": "AWS::Bedrock::KnowledgeBase",
+   "Properties": {
+    "Description": {
+     "Fn::Join": [
+      "",
+      [
+       "Knowledge Base for AnyCompany Support. It uses the ",
+       {
+        "Fn::GetAtt": [
+         "AnyCompanySupportCollection",
+         "CollectionEndpoint"
+        ]
+       },
+       " as its storage configuration."
+      ]
+     ]
+    },
+    "KnowledgeBaseConfiguration": {
+     "Type": "VECTOR",
+     "VectorKnowledgeBaseConfiguration": {
+      "EmbeddingModelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
+     }
+    },
+    "Name": "AnyCompanySupportKnowledgeBase",
+    "RoleArn": {
+     "Fn::GetAtt": [
+      "BedrockKnowledgeBaseRole24C5E17B",
+      "Arn"
+     ]
+    },
+    "StorageConfiguration": {
+     "OpensearchServerlessConfiguration": {
+      "CollectionArn": {
+       "Fn::GetAtt": [
+        "AnyCompanySupportCollection",
+        "Arn"
+       ]
+      },
+      "FieldMapping": {
+       "MetadataField": "AMAZON_BEDROCK_METADATA",
+       "TextField": "AMAZON_BEDROCK_TEXT",
+       "VectorField": "bedrock-knowledge-base-default-vector"
+      },
+      "VectorIndexName": "bedrock-knowledge-base-default-index"
+     },
+     "Type": "OPENSEARCH_SERVERLESS"
+    }
+   },
+   "DependsOn": [
+    "AnyCompanySupportIndex"
+   ]
+  },
+  "AnyCompanySupportDataSource": {
+   "Type": "AWS::Bedrock::DataSource",
+   "Properties": {
+    "DataSourceConfiguration": {
+     "S3Configuration": {
+      "BucketArn": {
+       "Fn::GetAtt": [
+        "AnyCompanySupportDataBucketEF1CA27D",
+        "Arn"
+       ]
+      }
+     },
+     "Type": "S3"
+    },
+    "Description": "Data Source for AnyCompany Support Knowledge Base",
+    "KnowledgeBaseId": {
+     "Fn::GetAtt": [
+      "AnyCompanySupportKnowledgeBase",
+      "KnowledgeBaseId"
+     ]
+    },
+    "Name": "AnyCompanySupportDataSource"
+   },
+   "DependsOn": [
+    "AnyCompanySupportKnowledgeBase"
+   ]
+  }
+ },
+ "Outputs": {
+  "BucketName": {
+   "Value": {
+    "Ref": "AnyCompanySupportDataBucketEF1CA27D"
+   }
+  },
+  "BedrockRoleArn": {
+   "Value": {
+    "Fn::GetAtt": [
+     "BedrockKnowledgeBaseRole24C5E17B",
+     "Arn"
+    ]
+   }
+  },
+  "KnowledgeBaseId": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AnyCompanySupportKnowledgeBase",
+     "KnowledgeBaseId"
+    ]
+   }
+  },
+  "DataSourceId": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AnyCompanySupportDataSource",
+     "DataSourceId"
+    ]
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

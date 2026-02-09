@@ -1,0 +1,18 @@
+﻿<Project Sdk="Aspire.AppHost.Sdk/13.1.0">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>3c48d6e0-4047-4425-9817-fa0abd90f2e0</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Amazon.CDK.Lib" />
+    <PackageReference Include="Aspire.Hosting.AWS" />
+    <PackageReference Include="AWSSDK.Signin" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AWS.Bedrock.Api\AWS.Bedrock.Api.csproj" />
+  </ItemGroup>
+
+</Project>
