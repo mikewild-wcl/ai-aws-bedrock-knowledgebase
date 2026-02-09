@@ -39,7 +39,7 @@
         {
          "Action": "bedrock:InvokeModel",
          "Effect": "Allow",
-         "Resource": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
+         "Resource": "arn:aws:bedrock:eu-west-2::foundation-model/amazon.titan-embed-text-v2:0"
         }
        ],
        "Version": "2012-10-17"
@@ -120,7 +120,7 @@
    "Properties": {
     "Description": "Encryption policy for AnyCompany Support collection",
     "Name": "any-company-encryption-policy",
-    "Policy": "{\"Rules\":[{\"ResourceType\":\"collection\",\"Resource\":[\"collection/any-company-support-collection\"]}],\"AWSOwnedKey\":true}",
+    "Policy": "{\r\n  \"Rules\": [\r\n    {\r\n      \"ResourceType\": \"collection\",\r\n      \"Resource\": [ \"collection/any-company-support-collection\" ]\r\n    }\r\n  ],\r\n  \"AWSOwnedKey\": true\r\n}",
     "Type": "encryption"
    }
   },
@@ -129,7 +129,7 @@
    "Properties": {
     "Description": "Network policy for AnyCompany Support collection",
     "Name": "any-company-network-policy",
-    "Policy": "[{\"Rules\":[{\"ResourceType\":\"collection\",\"Resource\":[\"collection/any-company-support-collection\"]}],\"AllowFromPublic\":true}]",
+    "Policy": "[\r\n\r\n  {\r\n    \"Rules\": [\r\n      {\r\n        \"ResourceType\": \"collection\",\r\n        \"Resource\": [ \"collection/any-company-support-collection\" ]\r\n      }\r\n    ],\r\n    \"AllowFromPublic\": true\r\n  }\r\n]",
     "Type": "network"
    }
   },
@@ -142,22 +142,22 @@
      "Fn::Join": [
       "",
       [
-       "[{  \"Rules\": [    {      \"ResourceType\": \"collection\",      \"Resource\": [\"collection/any-company-support-collection\"],      \"Permission\": [\"aoss:DescribeCollectionItems\", \"aoss:CreateCollectionItems\",\"aoss:UpdateCollectionItems\"]    },    {      \"ResourceType\": \"index\",      \"Resource\": [\"index/any-company-support-collection/*\"],      \"Permission\": [\"aoss:CreateIndex\", \"aoss:UpdateIndex\", \"aoss:DeleteIndex\", \"aoss:DescribeIndex\", \"aoss:ReadDocument\",\"aoss:WriteDocument\"]    }  ],  \"Principal\": [    \"arn:aws:iam::",
+       "[\r\n  {\r\n    \"Rules\": [\r\n      {\r\n        \"ResourceType\": \"collection\",\r\n        \"Resource\": [ \"collection/any-company-support-collection\" ],\r\n        \"Permission\": [ \"aoss:DescribeCollectionItems\", \"aoss:CreateCollectionItems\", \"aoss:UpdateCollectionItems\" ]\r\n      },\r\n      {\r\n        \"ResourceType\": \"index\",\r\n        \"Resource\": [ \"index/any-company-support-collection/*\" ],\r\n        \"Permission\": [ \r\n          \"aoss:CreateIndex\",\r\n          \"aoss:UpdateIndex\",\r\n          \"aoss:DeleteIndex\",\r\n          \"aoss:DescribeIndex\",\r\n          \"aoss:ReadDocument\",\r\n          \"aoss:WriteDocument\"\r\n        ]\r\n      }\r\n    ],\r\n    \"Principal\": [\r\n      \"arn:aws:iam::",
        {
         "Ref": "AWS::AccountId"
        },
-       ":role/Admin\",    \"arn:aws:iam::",
+       ":role/Admin\",\r\n      \"arn:aws:iam::",
        {
         "Ref": "AWS::AccountId"
        },
-       ":root\",    \"",
+       ":root\",\r\n      \"",
        {
         "Fn::GetAtt": [
          "BedrockKnowledgeBaseRole24C5E17B",
          "Arn"
         ]
        },
-       "\"  ]}]"
+       "\"\r\n    ]\r\n  }\r\n]"
       ]
      ]
     },
@@ -243,7 +243,7 @@
     "KnowledgeBaseConfiguration": {
      "Type": "VECTOR",
      "VectorKnowledgeBaseConfiguration": {
-      "EmbeddingModelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0"
+      "EmbeddingModelArn": "arn:aws:bedrock:eu-west-2::foundation-model/amazon.titan-embed-text-v2:0"
      }
     },
     "Name": "AnyCompanySupportKnowledgeBase",

@@ -36,13 +36,13 @@ Check that you are signed into AWS CLI with the right account:
 This will give you your account identifier which you can use in the next stepwhich is to bootstrap the environment. 
 Make sure you are in the AppHost directory (`cd .\src\AWS.Bedrock.AppHost\`) and run:
     ```
-    cdk bootstrap --tags project=bedrock_sample aws://<your-account-id>/<region> --toolkit-stack-name CDKToolKit
+    cdk bootstrap --tags project=bedrock_knowledgebase aws://<your-account-id>/<region> --toolkit-stack-name CDKToolkitBedrockKB
     ```
 
 If you get an error saying "Assembly AWSSDK.Signin could not be found or loaded" then make sure the latest version of the AWS Toolkit with Amazon Q is installed in your VS extensions.
 But that didn't seem to help so I added the nuget package to the AppHost project.
 
-After several failed attempts I added `--toolkit-stack-name CDKToolKit`, went to the AWS portal where I deleted the cdk stack and S3 bucket that had been created, and tried again.
+After several failed attempts I added `--toolkit-stack-name CDKToolKit` (the name has since changed to CDKToolkitBedrockKB), went to the AWS portal where I deleted the cdk stack and S3 bucket that had been created, and tried again.
 
 https://stackoverflow.com/questions/68643349/cdk-deploy-not-recognizing-my-bootstrap-and-ssm-parameter
 
@@ -56,3 +56,8 @@ The final change that fixed errors in building and deploying the stack was to ad
 ```
 
 I've added the region as a parameter for the AppHost and used that instead of the default us-east-1 that was in the code. The region needs to be passed into the KnowledgeBaseStack so it can be used in constructing the stack.
+
+## Uploading data to the knowledge base
+
+Upload data to the Amazon S3 bucket created by the AWS CDK stack. [Supported formats](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-ds.html) include .md, .pdf, .txt, .docx and .xlsx.
+
