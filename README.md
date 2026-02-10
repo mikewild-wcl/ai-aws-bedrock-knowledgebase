@@ -71,13 +71,17 @@ Upload data to the Amazon S3 bucket created by the AWS CDK stack. [Supported for
 
 Remove the CDK stack:
 ```
-aws cdk destroy
+aws cloudformation delete-stack --stack-name Aspire-KB
+aws cloudformation delete-stack --stack-name CDKToolkitBedrockKB
 ```
 
 Remove s3 buckets
 ```
 aws s3 ls
 aws s3 rb s3://<bucket-name> --force
+
+aws s3 rb s3://aspire-kb-anycompanysupportdatabucketef1ca27d-xpax9zitaqzg --force
+aws s3 rb s3://cdk-hnb659fds-assets-251522455144-eu-west-2
 ```
 ## References
 
