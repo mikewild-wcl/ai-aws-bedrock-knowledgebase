@@ -1,0 +1,8 @@
+@Api_HostAddress = https://localhost:7278
+
+GET {{Api_HostAddress}}/sync
+
+###
+
+GET {{Api_HostAddress}}/query?textToSearch=Do+you+know+.net
+Accept: application/text

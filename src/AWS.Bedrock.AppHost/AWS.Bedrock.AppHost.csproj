@@ -9,9 +9,11 @@
     <PackageReference Include="Amazon.CDK.Lib" />
     <PackageReference Include="Aspire.Hosting.AWS" />
     <PackageReference Include="AWSSDK.Signin" />
+    <PackageReference Include="Scalar.Aspire" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\AWS.Bedrock.AnyCompany.Api\AWS.Bedrock.AnyCompany.Api.csproj" />
     <ProjectReference Include="..\AWS.Bedrock.Api\AWS.Bedrock.Api.csproj" />
   </ItemGroup>
 

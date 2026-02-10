@@ -5,6 +5,7 @@
     <File Path="Directory.Packages.props" />
     <File Path="README.md" />
   </Folder>
+  <Project Path="src/AWS.Bedrock.AnyCompany.Api/AWS.Bedrock.AnyCompany.Api.csproj" />
   <Project Path="src/AWS.Bedrock.Api/AWS.Bedrock.Api.csproj" />
   <Project Path="src/AWS.Bedrock.AppHost/AWS.Bedrock.AppHost.csproj" />
   <Project Path="src/AWS.Bedrock.ServiceDefaults/AWS.Bedrock.ServiceDefaults.csproj" />

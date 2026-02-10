@@ -57,7 +57,32 @@ The final change that fixed errors in building and deploying the stack was to ad
 
 I've added the region as a parameter for the AppHost and used that instead of the default us-east-1 that was in the code. The region needs to be passed into the KnowledgeBaseStack so it can be used in constructing the stack.
 
+## Other AWS issues
+
+Assembly `AWSSDK.Signin` could not be found or loaded. This assembly must be available at runtime to use Amazon.Runtime.Internal.SigninServiceClientHelpers.
+    - fixed by adding the nuget package to the API projects.
+
+
 ## Uploading data to the knowledge base
 
 Upload data to the Amazon S3 bucket created by the AWS CDK stack. [Supported formats](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-ds.html) include .md, .pdf, .txt, .docx and .xlsx.
+
+## Cleanup
+
+Remove the CDK stack:
+```
+aws cdk destroy
+```
+
+Remove s3 buckets
+```
+aws s3 ls
+aws s3 rb s3://<bucket-name> --force
+```
+## References
+
+- [AWS Local Development with .NET Aspire](https://codewithmukesh.com/blog/aws-local-development-with-dotnet-aspire/)
+- [Amazon Bedrock documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html)
+- [Amazon Bedrock Knowledge Bases](https://aws.amazon.com/bedrock/knowledge-bases/)
+- [Amazon OpenSearch Serverless](https://aws.amazon.com/opensearch-service/features/serverless/)
 

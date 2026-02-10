@@ -1,0 +1,6 @@
+@AWS.Bedrock.AnyCompany.Api_HostAddress = http://localhost:5216
+
+GET {{AWS.Bedrock.AnyCompany.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
